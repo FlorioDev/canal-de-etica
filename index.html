@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canal de Escuta e Ética</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --ink:#20302e;
+    --ink-soft:#4c5d5b;
+    --teal:#1f5f5b;
+    --teal-deep:#153f3c;
+    --sand:#c9a463;
+    --line:#dcd6c8;
+    --card:#ffffff;
+    --danger:#a1442f;
+    --ok:#2e7d5b;
+    --warn:#b8863d;
+    --radius:10px;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal);}
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+  header.top{
+    background:var(--teal-deep); color:#fff; padding:28px 20px 22px;
+    border-bottom:3px solid var(--sand);
+  }
+  header.top .inner{max-width:760px; margin:0 auto;}
+  header.top h1{
+    font-family:var(--serif); font-weight:600; font-size:1.7rem; margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+  header.top p{margin:0; color:#cfe0dd; font-size:.95rem; max-width:56ch;}
+  nav.tabs{
+    display:flex; gap:4px; max-width:760px; margin:18px auto 0; padding:0 20px;
+  }
+  nav.tabs button{
+    flex:1; background:transparent; border:none; border-bottom:2px solid var(--line);
+    color:var(--ink-soft); font-family:var(--sans); font-size:.92rem; font-weight:500;
+    padding:12px 6px; cursor:pointer; transition:color .15s, border-color .15s;
+  }
+  nav.tabs button.active{color:var(--teal-deep); border-bottom-color:var(--teal);}
+  section.view{display:none; padding-top:26px;}
+  section.view.active{display:block;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px 24px 26px; margin-bottom:18px;
+  }
+  .notice{
+    background:#eef4f2; border:1px solid #cfe1dc; border-left:4px solid var(--teal);
+    padding:14px 16px; border-radius:6px; font-size:.92rem; color:var(--ink-soft); margin-bottom:20px;
+  }
+  h2.section-title{
+    font-family:var(--serif); font-size:1.15rem; font-weight:600; color:var(--teal-deep);
+    margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line);
+  }
+  label{display:block; font-size:.88rem; font-weight:500; color:var(--ink); margin:16px 0 6px;}
+  label.first{margin-top:0;}
+  label .hint{font-weight:400; color:var(--ink-soft); font-size:.82rem;}
+  input[type=text], input[type=email], input[type=date], input[type=password], select, textarea{
+    width:100%; border:1px solid #c9c3b3; border-radius:7px; padding:10px 12px;
+    font-family:var(--sans); font-size:.95rem; color:var(--ink); background:#fffdf9;
+  }
+  textarea{min-height:100px; resize:vertical;}
+  input:focus, select:focus, textarea:focus{
+    outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal);
+  }
+  .radio-row{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+  .radio-opt{
+    display:flex; align-items:flex-start; gap:9px; border:1px solid var(--line);
+    border-radius:7px; padding:10px 12px; cursor:pointer; background:#fffdf9;
+  }
+  .radio-opt.checked{border-color:var(--teal); background:#f0f6f4;}
+  .radio-opt input{margin-top:3px;}
+  .radio-opt .t{font-size:.92rem;}
+  .radio-opt .d{font-size:.8rem; color:var(--ink-soft);}
+  .theme-grid{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+  .file-drop{
+    border:1.5px dashed #b9b19a; border-radius:8px; padding:16px; text-align:center;
+    color:var(--ink-soft); font-size:.85rem; background:#fbfaf6; cursor:pointer;
+  }
+  .file-list{margin-top:8px; font-size:.82rem; color:var(--ink-soft);}
+  .file-list div{padding:3px 0;}
+  button.primary{
+    background:var(--teal); color:#fff; border:none; border-radius:7px;
+    padding:13px 22px; font-size:.95rem; font-weight:600; cursor:pointer; font-family:var(--sans);
+    width:100%; margin-top:8px; transition:background .15s;
+  }
+  button.primary:hover{background:var(--teal-deep);}
+  button.primary:disabled{background:#9fb4b1; cursor:not-allowed;}
+  button.ghost{
+    background:transparent; border:1px solid var(--teal); color:var(--teal-deep);
+    border-radius:7px; padding:10px 18px; font-size:.88rem; font-weight:500; cursor:pointer;
+    font-family:var(--sans);
+  }
+  button.small-danger{
+    background:transparent; border:1px solid var(--danger); color:var(--danger);
+    border-radius:6px; padding:5px 10px; font-size:.78rem; cursor:pointer;
+  }
+  button.small-danger:hover{background:var(--danger); color:#fff;}
+  
+  /* Botão de PDF */
+  button.print-btn {
+    background:#e0e8e6; color:var(--teal-deep); border:1px solid #b9c9c6; 
+    border-radius:7px; padding:10px 18px; font-size:.9rem; font-weight:600; 
+    cursor:pointer; display:flex; align-items:center; gap:6px; margin-bottom:14px;
+  }
+  button.print-btn:hover { background:#d0dbd9; }
+
+  .confirm-box{
+    text-align:center; padding:30px 20px;
+  }
+  .confirm-box .proto{
+    font-family:var(--serif); font-size:1.9rem; font-weight:700; color:var(--teal-deep);
+    background:#f0f6f4; border:1px dashed var(--teal); border-radius:8px; padding:16px;
+    margin:16px 0; letter-spacing:1px;
+  }
+  .field-row{display:flex; gap:12px;}
+  .field-row > div{flex:1;}
+  .status-pill{
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:.76rem; font-weight:600;
+  }
+  .status-Novo{background:#fdeee7; color:var(--danger);}
+  .status-Em-análise{background:#fdf3e2; color:var(--warn);}
+  .status-Concluído{background:#e7f3ec; color:var(--ok);}
+  table.admin-table{width:100%; border-collapse:collapse; font-size:.85rem;}
+  table.admin-table th{
+    text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--ink-soft); border-bottom:1px solid var(--line); padding:8px 6px;
+  }
+  table.admin-table td{border-bottom:1px solid #ece7da; padding:9px 6px; vertical-align:top;}
+  table.admin-table tr:hover{background:#faf9f4; cursor:pointer;}
+  .detail-panel{margin-top:10px;}
+  .detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; font-size:.87rem; margin-bottom:14px;}
+  .detail-grid dt{color:var(--ink-soft); font-size:.76rem; text-transform:uppercase; letter-spacing:.02em;}
+  .detail-grid dd{margin:2px 0 0;}
+  .login-box{max-width:340px; margin:60px auto 0;}
+  .stats-row{display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;}
+  .stat{
+    flex:1; min-width:110px; background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:14px; text-align:center;
+  }
+  .stat .n{font-family:var(--serif); font-size:1.6rem; font-weight:700; color:var(--teal-deep);}
+  .stat .l{font-size:.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+  .qr-box{text-align:center; padding:10px 0;}
+  #qrcode{display:inline-block; margin:12px auto;}
+  .msg{font-size:.86rem; padding:10px 12px; border-radius:6px; margin-top:12px;}
+  .msg.err{background:#fdeee7; color:var(--danger);}
+  .msg.ok{background:#e7f3ec; color:var(--ok);}
+  .footer-note{text-align:center; font-size:.78rem; color:var(--ink-soft); margin-top:30px;}
+  select#adminStatusFilter{width:auto; display:inline-block;}
+  textarea#notaInterna{min-height:70px;}
+  .anexo-item{margin-bottom:6px;}
+  .anexo-item a{text-decoration:underline;}
+  .anexo-img{max-width:100%; max-height:200px; border-radius:6px; margin-top:4px; display:block;}
+  @media (max-width:520px){
+    .field-row{flex-direction:column; gap:0;}
+    .detail-grid{grid-template-columns:1fr;}
+  }
+
+  /* ==========================================
+     ESTILOS EXCLUSIVOS PARA A IMPRESSÃO (PDF) 
+     ========================================== */
+  #print-section {
+    display: none; /* Fica oculto na tela do navegador */
+  }
+  
+  @media print {
+    /* Esconde o site inteiro e mostra só a seção de impressão */
+    body { background: #fff; font-size: 12pt; }
+    header.top, nav.tabs, .wrap, #toast-container { display: none !important; }
+    
+    #print-section { 
+      display: block !important; 
+      padding: 0; 
+      margin: 0; 
+      font-family: 'Inter', Arial, sans-serif;
+      color: #000;
+    }
+
+    /* Configura a página A4 */
+    @page { 
+      size: A4 portrait; 
+      margin: 20mm; 
+    }
+
+    .print-header {
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .print-header h1 { margin: 0; font-size: 18pt; font-family: 'Source Serif 4', serif; }
+    .print-header .proto { font-size: 14pt; font-weight: bold; }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 11pt;
+    }
+    .print-grid div { border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+    .print-grid span { font-weight: bold; color: #333; }
+
+    .print-block {
+      margin-bottom: 20px;
+      page-break-inside: avoid; /* Tenta não cortar o texto no meio */
+    }
+    .print-block h3 {
+      font-size: 12pt;
+      margin: 0 0 8px 0;
+      border-bottom: 1px solid #000;
+      padding-bottom: 4px;
+    }
+    .print-block p {
+      margin: 0;
+      white-space: pre-wrap; /* Mantém as quebras de linha originais */
+      line-height: 1.6;
+      text-align: justify;
+    }
+
+    .print-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 10px;
+    }
+    .print-img-box {
+      border: 1px solid #ccc;
+      padding: 5px;
+      text-align: center;
+      width: 45%;
+      page-break-inside: avoid;
+    }
+    .print-img-box img {
+      max-width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+    }
+    .print-img-box p {
+      font-size: 9pt;
+      margin-top: 5px;
+      color: #555;
+    }
+
+    .print-footer {
+      margin-top: 40px;
+      border-top: 1px solid #000;
+      padding-top: 10px;
+      font-size: 9pt;
+      text-align: center;
+      color: #555;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <h1>Canal de Escuta e Ética</h1>
+    <p>Espaço confidencial para relatar situações que ferem o Manual de Conduta ou representem risco à saúde física e mental. O sigilo é garantido.</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="relatar">Fazer um relato</button>
+  <button class="tab-btn" data-view="consultar">Consultar protocolo</button>
+  <button class="tab-btn" data-view="painel">Painel do Comitê</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===================== VIEW: RELATAR ===================== -->
+  <section class="view active" id="view-relatar">
+
+    <div id="formStep">
+      <div class="notice">
+        Este canal é exclusivo para relatos de situações que ferem o nosso Manual de Conduta ou que representam riscos à saúde física e mental (assédio, insegurança no trabalho, conflitos). O sigilo é garantido. Se optar por não se identificar, guarde o número de protocolo gerado ao final — é a única forma de acompanhar o andamento do seu relato.
+      </div>
+
+      <form id="relatoForm">
+        <div class="card">
+          <h2 class="section-title">1. Identificação</h2>
+          <div class="radio-row" id="identGroup">
+            <label class="radio-opt checked">
+              <input type="radio" name="ident" value="anon" checked>
+              <span><span class="t">Desejo permanecer anônimo</span><br><span class="d">Nenhum dado pessoal será solicitado.</span></span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="ident" value="id">
+              <span><span class="t">Desejo me identificar</span><br><span class="d">Informe nome e e-mail para contato do Comitê.</span></span>
+            </label>
+          </div>
+          <div id="identFields" style="display:none;">
+            <label>Nome completo</label>
+            <input type="text" id="nome" placeholder="Seu nome">
+            <label>E-mail para contato</label>
+            <input type="email" id="email" placeholder="seuemail@empresa.com">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">2. Classificação do relato</h2>
+          <label class="first">Qual o tema principal? <span class="hint">(obrigatório)</span></label>
+          <div class="theme-grid" id="temaGroup">
+            <label class="radio-opt"><input type="radio" name="tema" value="Assédio Moral ou Sexual" required><span class="t">Assédio Moral ou Sexual</span></label>
+            <label class="radio-opt"><input type="radio" name="tema" value="Conflitos entre colegas/gestão"><span class="t">Conflitos entre colegas/gestão</span></label>
+            <label class="radio-opt"><input type="radio" name="tema" value="Condições de Trabalho / Segurança (NRs)"><span class="t">Condições de Trabalho / Segurança (NRs)</span></label>
+            <label class="radio-opt"><input type="radio" name="tema" value="Sugestão de melhoria para o bem-estar"><span class="t">Sugestão de melhoria para o bem-estar</span></label>
+            <label class="radio-opt"><input type="radio" name="tema" value="Segurança dos Alimentos / Fraude / Defesa (Food Defense)"><span class="t">Segurança dos Alimentos / Fraude / Defesa (Food Defense)</span></label>
+            <label class="radio-opt"><input type="radio" name="tema" value="Outros"><span class="t">Outros</span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">3. Detalhamento</h2>
+          <div class="field-row">
+            <div>
+              <label class="first">Onde ocorreu?</label>
+              <input type="text" id="setor" placeholder="Setor / Unidade">
+            </div>
+            <div>
+              <label class="first">Quando ocorreu?</label>
+              <input type="text" id="dataOcorrencia" placeholder="Data aproximada ou período">
+            </div>
+          </div>
+          <label>Descrição dos fatos <span class="hint">(obrigatório)</span></label>
+          <textarea id="descricao" required placeholder="Descreva de forma clara o que aconteceu. Se houver testemunhas ou evidências, mencione aqui."></textarea>
+
+          <label>Upload de imagens <span class="hint">(opcional, até 3 arquivos, 3 MB cada)</span></label>
+          <div class="file-drop" id="fileDrop">Toque para selecionar imagens</div>
+          <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+          <div class="file-list" id="fileList"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">4. Impacto percebido</h2>
+          <label class="first">Como essa situação afeta você ou a equipe?</label>
+          <textarea id="impacto" placeholder="Texto livre — ajuda o Comitê a avaliar a gravidade da situação."></textarea>
+        </div>
+
+        <button type="submit" class="primary" id="btnEnviar">Enviar relato</button>
+        <div id="formMsg"></div>
+      </form>
+    </div>
+
+    <div id="confirmStep" style="display:none;">
+      <div class="card confirm-box">
+        <h2 class="section-title" style="border:none; text-align:center;">Relato recebido com sucesso</h2>
+        <p style="color:var(--ink-soft); font-size:.92rem;">Ele será analisado pelo Comitê de Ética em até 5 dias úteis.</p>
+        <div class="proto" id="protoDisplay"></div>
+        <p style="color:var(--ink-soft); font-size:.85rem;">Guarde este número — é a única forma de acompanhar o andamento, especialmente se você optou pelo anonimato.</p>
+        <button class="ghost" onclick="resetForm()">Fazer novo relato</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW: CONSULTAR ===================== -->
+  <section class="view" id="view-consultar">
+    <div class="card">
+      <h2 class="section-title">Consultar andamento</h2>
+      <label class="first">Número de protocolo</label>
+      <input type="text" id="consultaInput" placeholder="Ex: ETH-20260828-4F2A">
+      <button class="primary" onclick="consultarProtocolo()">Consultar</button>
+      <div id="consultaResult"></div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW: PAINEL (ADMIN) ===================== -->
+  <section class="view" id="view-painel">
+    <div id="loginBox" class="login-box">
+      <div class="card">
+        <h2 class="section-title">Acesso Restrito</h2>
+        <label class="first">Senha de Acesso</label>
+        <input type="password" id="adminSenha" placeholder="Digite a senha">
+        <button class="primary" onclick="fazerLogin()">Entrar</button>
+        <div id="loginMsg"></div>
+      </div>
+    </div>
+
+    <div id="painelBox" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 class="section-title" style="border:none; margin:0;">Painel do Comitê</h2>
+          <button class="ghost" onclick="fazerLogout()">Sair</button>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow"></div>
+
+      <div class="card">
+        <h2 class="section-title">Divulgação do canal</h2>
+        <p style="font-size:.85rem; color:var(--ink-soft);">QR Code para impressão em refeitórios, vestiários e quadros de aviso.</p>
+        <div class="qr-box">
+          <div id="qrcode"></div>
+          <div style="font-size:.8rem; color:var(--ink-soft); word-break:break-all;" id="qrLinkText"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Relatos recebidos</h2>
+        <label class="first">Filtrar por status</label>
+        <select id="adminStatusFilter" onchange="renderTable()">
+          <option value="todos">Todos</option>
+          <option value="Novo">Novo</option>
+          <option value="Em análise">Em análise</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+        <div style="overflow-x:auto; margin-top:14px;">
+          <table class="admin-table">
+            <thead><tr><th>Protocolo</th><th>Tema</th><th>Data</th><th>Status</th></tr></thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="detailCard" style="display:none;">
+        <h2 class="section-title">Detalhe do relato</h2>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">Canal de Escuta e Ética — Florio Alimentos</p>
+</div>
+
+<!-- ====================================================
+     SEÇÃO OCULTA PARA GERAÇÃO DO PDF
+     ==================================================== -->
+<div id="print-section">
+  <div class="print-header">
+    <div>
+      <h1>Canal de Escuta e Ética</h1>
+      <p style="margin:4px 0 0 0; font-size:10pt;">Relatório Confidencial de Ocorrência</p>
+    </div>
+    <div class="proto" id="print-protocolo">ETH-XXXX</div>
+  </div>
+
+  <div class="print-grid">
+    <div><span>Identificação:</span> <br><span id="print-identificacao"></span></div>
+    <div><span>Data de Emissão:</span> <br><span id="print-data-emissao"></span></div>
+    <div><span>Tema Principal:</span> <br><span id="print-tema"></span></div>
+    <div><span>Status Atual:</span> <br><span id="print-status"></span></div>
+    <div><span>Setor / Unidade:</span> <br><span id="print-setor"></span></div>
+    <div><span>Quando ocorreu:</span> <br><span id="print-data-ocorrencia"></span></div>
+  </div>
+
+  <div class="print-block">
+    <h3>Descrição dos fatos</h3>
+    <p id="print-descricao"></p>
+  </div>
+
+  <div class="print-block">
+    <h3>Impacto percebido</h3>
+    <p id="print-impacto"></p>
+  </div>
+
+  <div class="print-block" id="print-images-block" style="display:none;">
+    <h3>Anexos (Imagens)</h3>
+    <div class="print-images" id="print-images-container"></div>
+  </div>
+
+  <div class="print-footer">
+    Documento gerado automaticamente pelo Canal de Escuta e Ética. Uso restrito ao Comitê.
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIGURAÇÃO DO FIREBASE
+   ====================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDV5Dq8ePCU9a65SKTk18YAwhMLFf8AKbU",
+  authDomain: "canal-de-escuta.firebaseapp.com",
+  databaseURL: "https://canal-de-escuta-default-rtdb.firebaseio.com",
+  projectId: "canal-de-escuta",
+  storageBucket: "canal-de-escuta.firebasestorage.app",
+  messagingSenderId: "224221662835",
+  appId: "1:224221662835:web:d0b3c76b948ceba882e406"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const COLLECTION = "relatos_etica";
+
+/* ---------------- Configuração de Acesso Admin ---------------- */
+const ADMIN_SENHA = "@Fl2026!"; 
+
+function converterParaBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve({ nome: file.name, url: reader.result });
+    reader.onerror = error => reject(error);
+  });
+}
+
+/* ---------------- Navegação ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    
+    if(btn.dataset.view === 'painel'){
+      if(sessionStorage.getItem('adminLogado') === 'true'){
+        mostrarPainel();
+      } else {
+        document.getElementById('loginBox').style.display = 'block';
+        document.getElementById('painelBox').style.display = 'none';
+      }
+    }
+  });
+});
+
+/* ---------------- Formulário ---------------- */
+document.querySelectorAll('#identGroup input').forEach(inp=>{
+  inp.addEventListener('change', ()=>{
+    document.querySelectorAll('#identGroup .radio-opt').forEach(o=>o.classList.remove('checked'));
+    inp.closest('.radio-opt').classList.add('checked');
+    document.getElementById('identFields').style.display = inp.value === 'id' ? 'block' : 'none';
+  });
+});
+document.querySelectorAll('#temaGroup input').forEach(inp=>{
+  inp.addEventListener('change', ()=>{
+    document.querySelectorAll('#temaGroup .radio-opt').forEach(o=>o.classList.remove('checked'));
+    inp.closest('.radio-opt').classList.add('checked');
+  });
+});
+
+/* ---------------- Upload de arquivos ---------------- */
+let arquivosSelecionados = [];
+document.getElementById('fileDrop').addEventListener('click', ()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e)=>{
+  const novos = Array.from(e.target.files);
+  for(const f of novos){
+    if(arquivosSelecionados.length >= 3){ alert('Máximo de 3 arquivos.'); break; }
+    if(f.size > 3*1024*1024){ alert(`"${f.name}" excede 3 MB e não foi adicionado.`); continue; }
+    arquivosSelecionados.push(f);
+  }
+  renderFileList();
+  e.target.value = ''; 
+});
+function renderFileList(){
+  const box = document.getElementById('fileList');
+  box.innerHTML = arquivosSelecionados.map((f,i)=>
+    `<div>🖼️ ${f.name} (${(f.size/1024).toFixed(0)} KB) <button type="button" class="small-danger" onclick="removerArquivo(${i})">remover</button></div>`
+  ).join('');
+}
+function removerArquivo(i){ arquivosSelecionados.splice(i,1); renderFileList(); }
+
+/* ---------------- Gerar protocolo ---------------- */
+function gerarProtocolo(){
+  const d = new Date();
+  const ymd = d.toISOString().slice(0,10).replace(/-/g,'');
+  const rand = Math.random().toString(36).slice(2,6).toUpperCase();
+  return `ETH-${ymd}-${rand}`;
+}
+
+/* ---------------- Envio do formulário ---------------- */
+document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const tema = document.querySelector('#temaGroup input:checked');
+  if(!tema){ alert('Selecione o tema do relato.'); return; }
+  const descricao = document.getElementById('descricao').value.trim();
+  if(!descricao){ alert('Descreva os fatos ocorridos.'); return; }
+
+  const identificado = document.querySelector('input[name=ident]:checked').value === 'id';
+  const btn = document.getElementById('btnEnviar');
+  const msgBox = document.getElementById('formMsg');
+  
+  btn.disabled = true; 
+  btn.textContent = 'Enviando...';
+  msgBox.innerHTML = '';
+
+  const protocolo = gerarProtocolo();
+
+  try{
+    let arquivosUrls = [];
+    if(arquivosSelecionados.length){
+      btn.textContent = 'Processando imagens...';
+      for(const f of arquivosSelecionados){
+        try {
+          const resultado = await converterParaBase64(f);
+          arquivosUrls.push(resultado);
+        } catch (uploadErr) {
+          console.warn("Falha ao converter imagem " + f.name, uploadErr);
+        }
+      }
+    }
+
+    btn.textContent = 'Salvando relato...';
+
+    await db.collection(COLLECTION).doc(protocolo).set({
+      protocolo,
+      identificado,
+      nome: identificado ? document.getElementById('nome').value.trim() : null,
+      email: identificado ? document.getElementById('email').value.trim() : null,
+      tema: tema.value,
+      setor: document.getElementById('setor').value.trim(),
+      dataOcorrencia: document.getElementById('dataOcorrencia').value.trim(),
+      descricao,
+      impacto: document.getElementById('impacto').value.trim(),
+      arquivos: arquivosUrls,
+      status: 'Novo',
+      notaInterna: '',
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    document.getElementById('formStep').style.display = 'none';
+    document.getElementById('confirmStep').style.display = 'block';
+    document.getElementById('protoDisplay').textContent = protocolo;
+  }catch(err){
+    console.error(err);
+    msgBox.innerHTML = `<div class="msg err">Não foi possível enviar o relato. Detalhe do erro: ${err.message}</div>`;
+  }finally{
+    btn.disabled = false; 
+    btn.textContent = 'Enviar relato';
+  }
+});
+
+function resetForm(){
+  document.getElementById('relatoForm').reset();
+  arquivosSelecionados = [];
+  renderFileList();
+  document.querySelectorAll('#identGroup .radio-opt').forEach((o,i)=>o.classList.toggle('checked', i===0));
+  document.querySelectorAll('#temaGroup .radio-opt').forEach(o=>o.classList.remove('checked'));
+  document.getElementById('identFields').style.display = 'none';
+  document.getElementById('formMsg').innerHTML = '';
+  document.getElementById('confirmStep').style.display = 'none';
+  document.getElementById('formStep').style.display = 'block';
+}
+
+/* ---------------- Consulta pública ---------------- */
+async function consultarProtocolo(){
+  const val = document.getElementById('consultaInput').value.trim().toUpperCase();
+  const box = document.getElementById('consultaResult');
+  if(!val){ box.innerHTML = '<div class="msg err">Informe o número de protocolo.</div>'; return; }
+  box.innerHTML = '<p style="color:var(--ink-soft); font-size:.85rem;">Consultando...</p>';
+  try{
+    const doc = await db.collection(COLLECTION).doc(val).get();
+    if(!doc.exists){
+      box.innerHTML = '<div class="msg err">Protocolo não encontrado. Verifique se digitou corretamente.</div>';
+      return;
+    }
+    const d = doc.data();
+    box.innerHTML = `
+      <div class="notice" style="margin-top:16px;">
+        <strong>Protocolo:</strong> ${d.protocolo}<br>
+        <strong>Tema:</strong> ${d.tema}<br>
+        <strong>Status:</strong> <span class="status-pill status-${d.status.replace(' ','-')}">${d.status}</span>
+      </div>`;
+  }catch(err){
+    box.innerHTML = `<div class="msg err">Erro ao consultar. (${err.message})</div>`;
+  }
+}
+
+/* ---------------- Admin: login ---------------- */
+function fazerLogin(){
+  const senha = document.getElementById('adminSenha').value;
+  const msg = document.getElementById('loginMsg');
+  msg.innerHTML = '';
+
+  if(senha === ADMIN_SENHA){
+    sessionStorage.setItem('adminLogado', 'true');
+    mostrarPainel();
+  } else {
+    msg.innerHTML = `<div class="msg err">Senha incorreta. Tente novamente.</div>`;
+    document.getElementById('adminSenha').value = '';
+  }
+}
+
+function fazerLogout(){
+  sessionStorage.removeItem('adminLogado');
+  document.getElementById('painelBox').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
+  document.getElementById('adminSenha').value = '';
+}
+
+function mostrarPainel(){
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('painelBox').style.display = 'block';
+  carregarPainel();
+}
+
+/* ---------------- Admin: painel ---------------- */
+let todosRelatos = [];
+async function carregarPainel(){
+  const snap = await db.collection(COLLECTION).orderBy('criadoEm','desc').get();
+  todosRelatos = snap.docs.map(d=>d.data());
+  renderStats();
+  renderTable();
+  renderQr();
+}
+
+function renderStats(){
+  const total = todosRelatos.length;
+  const novos = todosRelatos.filter(r=>r.status==='Novo').length;
+  const analise = todosRelatos.filter(r=>r.status==='Em análise').length;
+  const concl = todosRelatos.filter(r=>r.status==='Concluído').length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat"><div class="n">${total}</div><div class="l">Total</div></div>
+    <div class="stat"><div class="n">${novos}</div><div class="l">Novos</div></div>
+    <div class="stat"><div class="n">${analise}</div><div class="l">Em análise</div></div>
+    <div class="stat"><div class="n">${concl}</div><div class="l">Concluídos</div></div>
+  `;
+}
+
+function renderTable(){
+  const filtro = document.getElementById('adminStatusFilter').value;
+  const lista = filtro === 'todos' ? todosRelatos : todosRelatos.filter(r=>r.status===filtro);
+  document.getElementById('adminTableBody').innerHTML = lista.map(r=>`
+    <tr onclick="verDetalhe('${r.protocolo}')">
+      <td>${r.protocolo}</td>
+      <td>${r.tema}</td>
+      <td>${r.criadoEm ? new Date(r.criadoEm.toDate()).toLocaleDateString('pt-BR') : '-'}</td>
+      <td><span class="status-pill status-${r.status.replace(' ','-')}">${r.status}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="color:var(--ink-soft);">Nenhum relato encontrado.</td></tr>';
+}
+
+function verDetalhe(protocolo){
+  const r = todosRelatos.find(x=>x.protocolo===protocolo);
+  if(!r) return;
+  const card = document.getElementById('detailCard');
+  card.style.display = 'block';
+  
+  let anexosHtml = '';
+  if(r.arquivos && r.arquivos.length > 0) {
+    anexosHtml = `<label>Imagens anexadas</label>` + 
+      r.arquivos.map(a => `
+        <div class="anexo-item">
+          <a href="${a.url}" target="_blank" rel="noopener">Abrir em nova aba: ${a.nome}</a>
+          <img src="${a.url}" class="anexo-img" alt="${a.nome}">
+        </div>
+      `).join('');
+  }
+
+  document.getElementById('detailContent').innerHTML = `
+    <button class="print-btn" onclick="gerarPDF('${r.protocolo}')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Gerar PDF / Imprimir Relato
+    </button>
+    
+    <dl class="detail-grid">
+      <div><dt>Protocolo</dt><dd>${r.protocolo}</dd></div>
+      <div><dt>Identificação</dt><dd>${r.identificado ? (r.nome || 'Identificado') + (r.email ? ' — '+r.email : '') : 'Anônimo'}</dd></div>
+      <div><dt>Tema</dt><dd>${r.tema}</dd></div>
+      <div><dt>Setor / Unidade</dt><dd>${r.setor || '-'}</dd></div>
+      <div><dt>Quando ocorreu</dt><dd>${r.dataOcorrencia || '-'}</dd></div>
+      <div><dt>Status atual</dt><dd>${r.status}</dd></div>
+    </dl>
+    <label class="first">Descrição dos fatos</label>
+    <div class="notice" style="white-space:pre-wrap;">${r.descricao || '-'}</div>
+    <label>Impacto percebido</label>
+    <div class="notice" style="white-space:pre-wrap;">${r.impacto || '-'}</div>
+    ${anexosHtml}
+    <label>Alterar status</label>
+    <select id="statusSelect">
+      <option value="Novo" ${r.status==='Novo'?'selected':''}>Novo</option>
+      <option value="Em análise" ${r.status==='Em análise'?'selected':''}>Em análise</option>
+      <option value="Concluído" ${r.status==='Concluído'?'selected':''}>Concluído</option>
+    </select>
+    <label>Notas internas do Comitê <span class="hint">(não visível ao colaborador)</span></label>
+    <textarea id="notaInterna">${r.notaInterna || ''}</textarea>
+    
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="primary" onclick="salvarDetalhe('${r.protocolo}')" style="flex:1; margin-top:0;">Salvar alterações</button>
+      <button class="small-danger" onclick="excluirRelato('${r.protocolo}')" style="padding:0 20px; font-size:.9rem; border-radius:7px;">Excluir Relato</button>
+    </div>
+    <div id="detailMsg"></div>
+  `;
+}
+
+/* ---------------- Gerar PDF ---------------- */
+function gerarPDF(protocolo) {
+  const r = todosRelatos.find(x=>x.protocolo===protocolo);
+  if(!r) return;
+
+  // Preenche os dados na seção oculta
+  document.getElementById('print-protocolo').textContent = r.protocolo;
+  document.getElementById('print-identificacao').textContent = r.identificado ? (r.nome || 'Identificado') + (r.email ? '\n' + r.email : '') : 'Anônimo';
+  document.getElementById('print-tema').textContent = r.tema;
+  document.getElementById('print-status').textContent = r.status;
+  document.getElementById('print-setor').textContent = r.setor || '-';
+  document.getElementById('print-data-ocorrencia').textContent = r.dataOcorrencia || '-';
+  document.getElementById('print-descricao').textContent = r.descricao || '-';
+  document.getElementById('print-impacto').textContent = r.impacto || '-';
+
+  // Data de emissão do PDF
+  const agora = new Date().toLocaleString('pt-BR');
+  document.getElementById('print-data-emissao').textContent = agora;
+
+  // Preenche imagens se houver
+  const imgContainer = document.getElementById('print-images-container');
+  const imgBlock = document.getElementById('print-images-block');
+  imgContainer.innerHTML = '';
+  
+  if(r.arquivos && r.arquivos.length > 0) {
+    imgBlock.style.display = 'block';
+    r.arquivos.forEach(a => {
+      const box = document.createElement('div');
+      box.className = 'print-img-box';
+      box.innerHTML = `
+        <img src="${a.url}" alt="${a.nome}">
+        <p>${a.nome}</p>
+      `;
+      imgContainer.appendChild(box);
+    });
+  } else {
+    imgBlock.style.display = 'none';
+  }
+
+  // Aciona a impressão do navegador (o CSS @media print entra em ação)
+  window.print();
+}
+
+async function salvarDetalhe(protocolo){
+  const status = document.getElementById('statusSelect').value;
+  const notaInterna = document.getElementById('notaInterna').value;
+  try{
+    await db.collection(COLLECTION).doc(protocolo).update({ status, notaInterna });
+    document.getElementById('detailMsg').innerHTML = '<div class="msg ok">Alterações salvas.</div>';
+    await carregarPainel();
+  }catch(err){
+    document.getElementById('detailMsg').innerHTML = `<div class="msg err">Erro ao salvar. (${err.message})</div>`;
+  }
+}
+
+async function excluirRelato(protocolo){
+  if(!confirm(`Tem certeza absoluta que deseja EXCLUIR permanentemente o relato ${protocolo}?`)) {
+    return;
+  }
+  try {
+    await db.collection(COLLECTION).doc(protocolo).delete();
+    document.getElementById('detailCard').style.display = 'none';
+    await carregarPainel();
+    alert("Relato excluído com sucesso.");
+  } catch (err) {
+    alert("Erro ao excluir o relato: " + err.message);
+  }
+}
+
+function renderQr(){
+  const el = document.getElementById('qrcode');
+  el.innerHTML = '';
+  const link = window.location.href.split('#')[0];
+  new QRCode(el, { text: link, width: 160, height: 160, colorDark: "#153f3c", colorLight: "#ffffff" });
+  document.getElementById('qrLinkText').textContent = link;
+}
+
+// Verifica login ao carregar a página
+if(sessionStorage.getItem('adminLogado') === 'true'){
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('painelBox').style.display = 'block';
+}
+</script>
+</body>
+</html>
