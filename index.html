@@ -3,279 +3,520 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Canal de Escuta e Ética</title>
+<title>Canal de Escuta e Ética — Florio Produtos Alimentícios Ltda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root{
-    --bg:#f6f4ef;
-    --ink:#20302e;
-    --ink-soft:#4c5d5b;
-    --teal:#1f5f5b;
-    --teal-deep:#153f3c;
-    --sand:#c9a463;
-    --line:#dcd6c8;
+    /* Cores Florio Alimentos */
+    --florio-green:#043e2f;
+    --florio-red:#c1242b;
+    --florio-yellow:#fdf592;
+    --florio-white:#fefefe;
+
+    /* Tema */
+    --bg:#f4f6f4;
+    --ink:#1a2e28;
+    --ink-soft:#4a5f58;
+    --teal:var(--florio-green);
+    --teal-deep:#03291f;
+    --sand:var(--florio-yellow);
+    --line:#d9e0dc;
     --card:#ffffff;
-    --danger:#a1442f;
-    --ok:#2e7d5b;
+    --danger:var(--florio-red);
+    --ok:#1e6b4f;
     --warn:#b8863d;
-    --radius:10px;
-    --serif: 'Source Serif 4', Georgia, serif;
-    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --radius:12px;
+    --serif:'Source Serif 4', Georgia, serif;
+    --sans:'Inter', system-ui, -apple-system, sans-serif;
   }
   *{box-sizing:border-box;}
   body{
     margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
-    line-height:1.5; -webkit-font-smoothing:antialiased;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
   }
-  a{color:var(--teal);}
-  .wrap{max-width:760px; margin:0 auto; padding:0 20px 80px;}
+  a{color:var(--florio-green); font-weight:500;}
+  .wrap{max-width:780px; margin:0 auto; padding:0 20px 80px;}
+
+  /* HEADER */
   header.top{
-    background:var(--teal-deep); color:#fff; padding:28px 20px 22px;
-    border-bottom:3px solid var(--sand);
+    background:var(--florio-green); color:#fff;
+    padding:26px 20px 22px;
+    border-bottom:4px solid var(--florio-yellow);
+    position:relative;
+    overflow:hidden;
   }
-  header.top .inner{max-width:760px; margin:0 auto;}
+  header.top::after{
+    content:""; position:absolute; right:-40px; top:-40px;
+    width:180px; height:180px; border-radius:50%;
+    background:rgba(253,245,146,.08);
+    pointer-events:none;
+  }
+  header.top .inner{
+    max-width:780px; margin:0 auto;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+    position:relative; z-index:1;
+  }
+  .logo-slot{
+    flex:0 0 auto;
+    width:72px; height:72px; border-radius:14px;
+    background:rgba(255,255,255,.10);
+    /* Removido o pontilhado */
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    padding:4px;
+  }
+  .logo-slot img{width:100%; height:100%; object-fit:contain; background:#fff; border-radius:10px;}
+  .logo-slot span{font-size:.65rem; color:rgba(255,255,255,.65); text-align:center; line-height:1.2;}
+  
+  .header-text{flex:1; min-width:220px;}
   header.top h1{
-    font-family:var(--serif); font-weight:600; font-size:1.7rem; margin:0 0 4px;
-    letter-spacing:.2px;
+    font-family:var(--serif); font-weight:700;
+    font-size:1.65rem; margin:0 0 6px;
+    letter-spacing:.2px; line-height:1.25;
   }
-  header.top p{margin:0; color:#cfe0dd; font-size:.95rem; max-width:56ch;}
+  header.top h1 .brand{
+    display:block;
+    font-size:.78rem; font-family:var(--sans); font-weight:600;
+    letter-spacing:1px; text-transform:uppercase;
+    color:var(--florio-yellow); margin-bottom:4px;
+  }
+  header.top p{
+    margin:0; color:#d4e3dd; font-size:.93rem; line-height:1.5;
+    max-width:62ch;
+  }
+  header.top p strong{color:#fff;}
+
+  /* TABS */
   nav.tabs{
-    display:flex; gap:4px; max-width:760px; margin:18px auto 0; padding:0 20px;
+    display:flex; gap:4px; max-width:780px;
+    margin:16px auto 0; padding:0 20px;
   }
   nav.tabs button{
-    flex:1; background:transparent; border:none; border-bottom:2px solid var(--line);
-    color:var(--ink-soft); font-family:var(--sans); font-size:.92rem; font-weight:500;
-    padding:12px 6px; cursor:pointer; transition:color .15s, border-color .15s;
+    flex:1; background:transparent;
+    border:none; border-bottom:3px solid transparent;
+    color:var(--ink-soft); font-family:var(--sans);
+    font-size:.9rem; font-weight:600;
+    padding:12px 6px; cursor:pointer;
+    transition:color .15s, border-color .15s, background .15s;
+    border-radius:6px 6px 0 0;
   }
-  nav.tabs button.active{color:var(--teal-deep); border-bottom-color:var(--teal);}
-  section.view{display:none; padding-top:26px;}
-  section.view.active{display:block;}
+  nav.tabs button:hover{background:rgba(4,62,47,.04); color:var(--florio-green);}
+  nav.tabs button.active{
+    color:var(--florio-green);
+    border-bottom-color:var(--florio-red);
+    background:rgba(4,62,47,.04);
+  }
+  section.view{display:none; padding-top:24px;}
+  section.view.active{display:block; animation:fadeIn .22s ease;}
+  @keyframes fadeIn{from{opacity:.4; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  /* CARDS */
   .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:24px 24px 26px; margin-bottom:18px;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:24px 24px 26px;
+    margin-bottom:18px;
+    box-shadow:0 1px 3px rgba(4,62,47,.04);
   }
   .notice{
-    background:#eef4f2; border:1px solid #cfe1dc; border-left:4px solid var(--teal);
-    padding:14px 16px; border-radius:6px; font-size:.92rem; color:var(--ink-soft); margin-bottom:20px;
+    background:#eef5f1; border:1px solid #cfe1d9;
+    border-left:4px solid var(--florio-green);
+    padding:14px 16px; border-radius:8px;
+    font-size:.92rem; color:var(--ink-soft);
+    margin-bottom:20px; line-height:1.55;
   }
+  .notice strong{color:var(--florio-green);}
   h2.section-title{
-    font-family:var(--serif); font-size:1.15rem; font-weight:600; color:var(--teal-deep);
-    margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line);
+    font-family:var(--serif); font-size:1.15rem;
+    font-weight:700; color:var(--florio-green);
+    margin:0 0 14px; padding-bottom:8px;
+    border-bottom:2px solid var(--florio-yellow);
+    display:flex; align-items:center; gap:8px;
   }
-  label{display:block; font-size:.88rem; font-weight:500; color:var(--ink); margin:16px 0 6px;}
+  h2.section-title::before{
+    content:""; width:4px; height:18px;
+    background:var(--florio-red); border-radius:2px; flex:0 0 auto;
+  }
+
+  /* FORM */
+  label{
+    display:block; font-size:.88rem; font-weight:600;
+    color:var(--ink); margin:16px 0 6px;
+  }
   label.first{margin-top:0;}
   label .hint{font-weight:400; color:var(--ink-soft); font-size:.82rem;}
-  input[type=text], input[type=email], input[type=date], input[type=password], select, textarea{
-    width:100%; border:1px solid #c9c3b3; border-radius:7px; padding:10px 12px;
-    font-family:var(--sans); font-size:.95rem; color:var(--ink); background:#fffdf9;
+  input[type=text], input[type=email], input[type=date],
+  input[type=password], input[type=url], select, textarea{
+    width:100%; border:1.5px solid #c3cec8;
+    border-radius:8px; padding:11px 13px;
+    font-family:var(--sans); font-size:.95rem;
+    color:var(--ink); background:#fdfefd;
+    transition:border-color .15s, box-shadow .15s;
   }
   textarea{min-height:100px; resize:vertical;}
   input:focus, select:focus, textarea:focus{
-    outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal);
+    outline:none; border-color:var(--florio-green);
+    box-shadow:0 0 0 3px rgba(4,62,47,.12);
   }
+
+  /* RADIO OPTIONS */
   .radio-row{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
   .radio-opt{
-    display:flex; align-items:flex-start; gap:9px; border:1px solid var(--line);
-    border-radius:7px; padding:10px 12px; cursor:pointer; background:#fffdf9;
+    display:flex; align-items:flex-start; gap:10px;
+    border:1.5px solid var(--line); border-radius:8px;
+    padding:11px 13px; cursor:pointer; background:#fdfefd;
+    transition:border-color .15s, background .15s;
   }
-  .radio-opt.checked{border-color:var(--teal); background:#f0f6f4;}
-  .radio-opt input{margin-top:3px;}
-  .radio-opt .t{font-size:.92rem;}
+  .radio-opt:hover{border-color:#a8bdb4; background:#f7faf8;}
+  .radio-opt.checked{
+    border-color:var(--florio-green); background:#eef5f1;
+    box-shadow:0 0 0 2px rgba(4,62,47,.08);
+  }
+  .radio-opt input{margin-top:3px; accent-color:var(--florio-green);}
+  .radio-opt .t{font-size:.92rem; font-weight:500;}
   .radio-opt .d{font-size:.8rem; color:var(--ink-soft);}
   .theme-grid{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+
+  /* FILE UPLOAD */
   .file-drop{
-    border:1.5px dashed #b9b19a; border-radius:8px; padding:16px; text-align:center;
-    color:var(--ink-soft); font-size:.85rem; background:#fbfaf6; cursor:pointer;
+    border:1.5px dashed #a8bdb4; border-radius:10px;
+    padding:18px; text-align:center;
+    color:var(--ink-soft); font-size:.88rem;
+    background:#f7faf8; cursor:pointer;
+    transition:border-color .15s, background .15s;
   }
-  .file-list{margin-top:8px; font-size:.82rem; color:var(--ink-soft);}
-  .file-list div{padding:3px 0;}
+  .file-drop:hover{border-color:var(--florio-green); background:#eef5f1;}
+  .file-list{margin-top:10px; font-size:.83rem; color:var(--ink-soft);}
+  .file-list div{padding:4px 0; display:flex; align-items:center; gap:6px;}
+
+  /* BUTTONS */
   button.primary{
-    background:var(--teal); color:#fff; border:none; border-radius:7px;
-    padding:13px 22px; font-size:.95rem; font-weight:600; cursor:pointer; font-family:var(--sans);
-    width:100%; margin-top:8px; transition:background .15s;
+    background:var(--florio-green); color:#fff; border:none;
+    border-radius:8px; padding:14px 24px;
+    font-size:.95rem; font-weight:600; cursor:pointer;
+    font-family:var(--sans); width:100%; margin-top:8px;
+    transition:background .15s, transform .1s;
+    box-shadow:0 2px 6px rgba(4,62,47,.15);
   }
-  button.primary:hover{background:var(--teal-deep);}
-  button.primary:disabled{background:#9fb4b1; cursor:not-allowed;}
+  button.primary:hover{background:var(--teal-deep); transform:translateY(-1px);}
+  button.primary:active{transform:translateY(0);}
+  button.primary:disabled{background:#9fb4b1; cursor:not-allowed; box-shadow:none;}
   button.ghost{
-    background:transparent; border:1px solid var(--teal); color:var(--teal-deep);
-    border-radius:7px; padding:10px 18px; font-size:.88rem; font-weight:500; cursor:pointer;
-    font-family:var(--sans);
+    background:transparent; border:1.5px solid var(--florio-green);
+    color:var(--florio-green); border-radius:8px;
+    padding:10px 18px; font-size:.88rem; font-weight:600;
+    cursor:pointer; font-family:var(--sans);
+    transition:background .15s, color .15s;
   }
+  button.ghost:hover{background:var(--florio-green); color:#fff;}
   button.small-danger{
-    background:transparent; border:1px solid var(--danger); color:var(--danger);
-    border-radius:6px; padding:5px 10px; font-size:.78rem; cursor:pointer;
+    background:transparent; border:1.5px solid var(--danger);
+    color:var(--danger); border-radius:6px;
+    padding:5px 10px; font-size:.78rem;
+    cursor:pointer; font-weight:500;
+    transition:background .15s, color .15s;
   }
   button.small-danger:hover{background:var(--danger); color:#fff;}
-  
-  /* Botão de PDF */
-  button.print-btn {
-    background:#e0e8e6; color:var(--teal-deep); border:1px solid #b9c9c6; 
-    border-radius:7px; padding:10px 18px; font-size:.9rem; font-weight:600; 
-    cursor:pointer; display:flex; align-items:center; gap:6px; margin-bottom:14px;
-  }
-  button.print-btn:hover { background:#d0dbd9; }
 
-  .confirm-box{
-    text-align:center; padding:30px 20px;
+  /* CONFIRMATION & PROTOCOL */
+  .confirm-box{text-align:center; padding:34px 22px;}
+  
+  .alert-protocol {
+    background: #fbe3e4;
+    border: 2px solid var(--florio-red);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 20px 0;
+    color: var(--florio-red);
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.5;
   }
-  .confirm-box .proto{
-    font-family:var(--serif); font-size:1.9rem; font-weight:700; color:var(--teal-deep);
-    background:#f0f6f4; border:1px dashed var(--teal); border-radius:8px; padding:16px;
-    margin:16px 0; letter-spacing:1px;
+
+  .proto-box {
+    background: #eef5f1;
+    border: 2px dashed var(--florio-green);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 10px 0 20px 0;
+    position: relative;
   }
+
+  .proto {
+    font-family: var(--serif); font-size: 2rem; font-weight: 700;
+    color: var(--florio-green);
+    letter-spacing: 1.5px;
+    margin: 0;
+  }
+
+  .proto-actions {
+    display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap;
+  }
+
+  .proto-actions button {
+    background: #fff;
+    border: 1.5px solid var(--florio-green);
+    color: var(--florio-green);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .proto-actions button:hover { background: var(--florio-green); color: #fff; }
+
   .field-row{display:flex; gap:12px;}
   .field-row > div{flex:1;}
+
+  /* STATUS PILLS */
   .status-pill{
-    display:inline-block; padding:3px 10px; border-radius:20px; font-size:.76rem; font-weight:600;
+    display:inline-block; padding:3px 11px;
+    border-radius:20px; font-size:.76rem; font-weight:600;
   }
-  .status-Novo{background:#fdeee7; color:var(--danger);}
+  .status-Novo{background:#fbe3e4; color:var(--florio-red);}
   .status-Em-análise{background:#fdf3e2; color:var(--warn);}
-  .status-Concluído{background:#e7f3ec; color:var(--ok);}
+  .status-Concluído{background:#e3f0e9; color:var(--ok);}
+
+  /* ADMIN TABLE */
   table.admin-table{width:100%; border-collapse:collapse; font-size:.85rem;}
   table.admin-table th{
-    text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.03em;
-    color:var(--ink-soft); border-bottom:1px solid var(--line); padding:8px 6px;
+    text-align:left; font-size:.72rem;
+    text-transform:uppercase; letter-spacing:.05em;
+    color:var(--ink-soft); border-bottom:2px solid var(--line);
+    padding:9px 6px; font-weight:700;
   }
-  table.admin-table td{border-bottom:1px solid #ece7da; padding:9px 6px; vertical-align:top;}
-  table.admin-table tr:hover{background:#faf9f4; cursor:pointer;}
+  table.admin-table td{
+    border-bottom:1px solid #e8ede9;
+    padding:10px 6px; vertical-align:top;
+  }
+  table.admin-table tr:hover{background:#f7faf8; cursor:pointer;}
   .detail-panel{margin-top:10px;}
-  .detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; font-size:.87rem; margin-bottom:14px;}
-  .detail-grid dt{color:var(--ink-soft); font-size:.76rem; text-transform:uppercase; letter-spacing:.02em;}
-  .detail-grid dd{margin:2px 0 0;}
-  .login-box{max-width:340px; margin:60px auto 0;}
+  .detail-grid{
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:10px 20px; font-size:.87rem; margin-bottom:14px;
+  }
+  .detail-grid dt{
+    color:var(--ink-soft); font-size:.74rem;
+    text-transform:uppercase; letter-spacing:.04em;
+    font-weight:600;
+  }
+  .detail-grid dd{margin:2px 0 0; font-weight:500;}
+
+  /* LOGIN */
+  .login-box{max-width:360px; margin:50px auto 0;}
+
+  /* STATS */
   .stats-row{display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;}
   .stat{
-    flex:1; min-width:110px; background:#fff; border:1px solid var(--line); border-radius:8px;
-    padding:14px; text-align:center;
+    flex:1; min-width:110px; background:#fff;
+    border:1px solid var(--line); border-radius:10px;
+    padding:16px 14px; text-align:center;
+    border-top:3px solid var(--florio-yellow);
   }
-  .stat .n{font-family:var(--serif); font-size:1.6rem; font-weight:700; color:var(--teal-deep);}
-  .stat .l{font-size:.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+  .stat .n{
+    font-family:var(--serif); font-size:1.7rem;
+    font-weight:700; color:var(--florio-green);
+  }
+  .stat .l{
+    font-size:.72rem; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:.05em;
+    font-weight:600;
+  }
+
+  /* QR */
   .qr-box{text-align:center; padding:10px 0;}
   #qrcode{display:inline-block; margin:12px auto;}
-  .msg{font-size:.86rem; padding:10px 12px; border-radius:6px; margin-top:12px;}
-  .msg.err{background:#fdeee7; color:var(--danger);}
-  .msg.ok{background:#e7f3ec; color:var(--ok);}
-  .footer-note{text-align:center; font-size:.78rem; color:var(--ink-soft); margin-top:30px;}
-  select#adminStatusFilter{width:auto; display:inline-block;}
-  textarea#notaInterna{min-height:70px;}
-  .anexo-item{margin-bottom:6px;}
-  .anexo-item a{text-decoration:underline;}
-  .anexo-img{max-width:100%; max-height:200px; border-radius:6px; margin-top:4px; display:block;}
-  @media (max-width:520px){
+  #qrcode img{border:6px solid #fff; border-radius:8px; box-shadow:0 2px 10px rgba(4,62,47,.12);}
+
+  /* MESSAGES */
+  .msg{font-size:.87rem; padding:11px 14px; border-radius:8px; margin-top:12px; font-weight:500;}
+  .msg.err{background:#fbe3e4; color:var(--florio-red); border-left:3px solid var(--florio-red);}
+  .msg.ok{background:#e3f0e9; color:var(--ok); border-left:3px solid var(--ok);}
+
+  .footer-note{
+    text-align:center; font-size:.8rem;
+    color:var(--ink-soft); margin-top:34px;
+    padding-top:20px; border-top:1px solid var(--line);
+    line-height:1.6;
+  }
+  .footer-note .brand-foot{
+    font-weight:700; color:var(--florio-green);
+    letter-spacing:.5px;
+  }
+  .footer-note .credits{
+    display:block; margin-top:6px; font-size:.75rem;
+    color:#7d9188;
+  }
+
+  select#adminStatusFilter{width:auto; display:inline-block; min-width:140px;}
+  textarea#notaInterna{min-height:80px; background:#fffdf9; border-color:#e2d9c8;}
+  textarea#retornoComite{min-height:80px; background:#eef5f1; border-color:#b9d1c7;}
+  
+  .anexo-item{margin-bottom:8px;}
+  .anexo-item a{text-decoration:underline; font-weight:500;}
+  .anexo-img{
+    max-width:100%; max-height:200px; border-radius:8px;
+    margin-top:6px; display:block;
+    border:1px solid var(--line);
+  }
+
+  /* PRINT BUTTON */
+  button.print-btn{
+    background:#eef5f1; color:var(--florio-green);
+    border:1.5px solid #b9d1c7; border-radius:8px;
+    padding:10px 18px; font-size:.9rem; font-weight:600;
+    cursor:pointer; display:inline-flex; align-items:center;
+    gap:8px; margin-bottom:16px;
+    transition:background .15s;
+  }
+  button.print-btn:hover{background:#dbeae3;}
+
+  /* LOGO UPLOAD (admin) */
+  .logo-admin-box{
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+    background:#f7faf8; border:1.5px dashed #b9d1c7;
+    border-radius:10px; padding:16px;
+  }
+  .logo-preview{
+    width:80px; height:80px; border-radius:10px;
+    background:#fff; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex:0 0 auto;
+  }
+  .logo-preview img{width:100%; height:100%; object-fit:contain;}
+  .logo-preview span{font-size:.65rem; color:#a0b3ab; text-align:center; padding:4px;}
+  .logo-admin-actions{flex:1; min-width:200px; display:flex; flex-direction:column; gap:8px;}
+  .logo-admin-actions .row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* RETORNO DO COMITÊ NA CONSULTA */
+  .comite-resposta-box {
+    background: #eef5f1;
+    border: 1px solid #cfe1d9;
+    border-left: 4px solid var(--florio-green);
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+  }
+  .comite-resposta-box h4 {
+    margin: 0 0 8px 0;
+    color: var(--florio-green);
+    font-size: 0.95rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .comite-resposta-box p {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: .92rem;
+    color: var(--ink);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width:600px){
+    .wrap{padding:0 14px 70px;}
+    header.top{padding:20px 16px 18px;}
+    header.top h1{font-size:1.35rem;}
+    header.top p{font-size:.88rem;}
+    .logo-slot{width:56px; height:56px;}
+    nav.tabs{padding:0 14px;}
+    nav.tabs button{font-size:.8rem; padding:11px 4px;}
+    .card{padding:18px 16px 20px;}
     .field-row{flex-direction:column; gap:0;}
     .detail-grid{grid-template-columns:1fr;}
+    .stats-row{gap:8px;}
+    .stat{min-width:calc(50% - 4px); padding:12px 8px;}
+    .stat .n{font-size:1.4rem;}
+    .proto {font-size: 1.5rem; letter-spacing: 1px;}
+    h2.section-title{font-size:1.05rem;}
   }
 
-  /* ==========================================
-     ESTILOS EXCLUSIVOS PARA A IMPRESSÃO (PDF) 
-     ========================================== */
-  #print-section {
-    display: none; /* Fica oculto na tela do navegador */
-  }
-  
-  @media print {
-    /* Esconde o site inteiro e mostra só a seção de impressão */
-    body { background: #fff; font-size: 12pt; }
-    header.top, nav.tabs, .wrap, #toast-container { display: none !important; }
-    
-    #print-section { 
-      display: block !important; 
-      padding: 0; 
-      margin: 0; 
-      font-family: 'Inter', Arial, sans-serif;
-      color: #000;
+  /* ===================== IMPRESSÃO (PDF) ===================== */
+  #print-section{display:none;}
+  @media print{
+    body{background:#fff; font-size:12pt;}
+    header.top, nav.tabs, .wrap, #toast-container{display:none !important;}
+    #print-section{
+      display:block !important; padding:0; margin:0;
+      font-family:'Inter', Arial, sans-serif; color:#000;
     }
-
-    /* Configura a página A4 */
-    @page { 
-      size: A4 portrait; 
-      margin: 20mm; 
+    @page{size:A4 portrait; margin:20mm;}
+    .print-header{
+      border-bottom:2px solid var(--florio-green);
+      padding-bottom:10px; margin-bottom:20px;
+      display:flex; justify-content:space-between; align-items:flex-end;
     }
-
-    .print-header {
-      border-bottom: 2px solid #000;
-      padding-bottom: 10px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+    .print-header h1{margin:0; font-size:18pt; font-family:'Source Serif 4', serif; color:var(--florio-green);}
+    .print-header .proto{font-size:14pt; font-weight:bold;}
+    .print-grid{
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:10px; margin-bottom:20px; font-size:11pt;
     }
-    .print-header h1 { margin: 0; font-size: 18pt; font-family: 'Source Serif 4', serif; }
-    .print-header .proto { font-size: 14pt; font-weight: bold; }
-
-    .print-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 11pt;
+    .print-grid div{border-bottom:1px solid #ccc; padding-bottom:4px;}
+    .print-grid span{font-weight:bold; color:#333;}
+    .print-block{margin-bottom:20px; page-break-inside:avoid;}
+    .print-block h3{
+      font-size:12pt; margin:0 0 8px 0;
+      border-bottom:1px solid var(--florio-green); padding-bottom:4px;
+      color:var(--florio-green);
     }
-    .print-grid div { border-bottom: 1px solid #ccc; padding-bottom: 4px; }
-    .print-grid span { font-weight: bold; color: #333; }
-
-    .print-block {
-      margin-bottom: 20px;
-      page-break-inside: avoid; /* Tenta não cortar o texto no meio */
+    .print-block p{
+      margin:0; white-space:pre-wrap;
+      line-height:1.6; text-align:justify;
     }
-    .print-block h3 {
-      font-size: 12pt;
-      margin: 0 0 8px 0;
-      border-bottom: 1px solid #000;
-      padding-bottom: 4px;
+    .print-images{display:flex; flex-wrap:wrap; gap:15px; margin-top:10px;}
+    .print-img-box{
+      border:1px solid #ccc; padding:5px;
+      text-align:center; width:45%; page-break-inside:avoid;
     }
-    .print-block p {
-      margin: 0;
-      white-space: pre-wrap; /* Mantém as quebras de linha originais */
-      line-height: 1.6;
-      text-align: justify;
-    }
-
-    .print-images {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-top: 10px;
-    }
-    .print-img-box {
-      border: 1px solid #ccc;
-      padding: 5px;
-      text-align: center;
-      width: 45%;
-      page-break-inside: avoid;
-    }
-    .print-img-box img {
-      max-width: 100%;
-      max-height: 250px;
-      object-fit: contain;
-    }
-    .print-img-box p {
-      font-size: 9pt;
-      margin-top: 5px;
-      color: #555;
-    }
-
-    .print-footer {
-      margin-top: 40px;
-      border-top: 1px solid #000;
-      padding-top: 10px;
-      font-size: 9pt;
-      text-align: center;
-      color: #555;
-      page-break-inside: avoid;
+    .print-img-box img{max-width:100%; max-height:250px; object-fit:contain;}
+    .print-img-box p{font-size:9pt; margin-top:5px; color:#555;}
+    .print-footer{
+      margin-top:40px; border-top:1px solid #000;
+      padding-top:10px; font-size:9pt;
+      text-align:center; color:#555; page-break-inside:avoid;
     }
   }
+
+  /* TOAST */
+  #toast-container{
+    position:fixed; top:20px; right:20px; z-index:9999;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .toast{
+    background:var(--florio-green); color:#fff;
+    padding:12px 18px; border-radius:8px;
+    font-size:.88rem; font-weight:500;
+    box-shadow:0 4px 14px rgba(4,62,47,.25);
+    animation:slideIn .25s ease;
+    display:flex; align-items:center; gap:8px;
+    max-width:320px;
+  }
+  .toast.err{background:var(--florio-red);}
+  .toast.ok{background:var(--ok);}
+  @keyframes slideIn{from{transform:translateX(100%); opacity:0;} to{transform:translateX(0); opacity:1;}}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="inner">
-    <h1>Canal de Escuta e Ética</h1>
-    <p>Espaço confidencial para relatar situações que ferem o Manual de Conduta ou representem risco à saúde física e mental. O sigilo é garantido.</p>
+    <div class="logo-slot" id="headerLogoSlot" title="Logo da empresa">
+      <span>Logo<br>Florio</span>
+    </div>
+    <div class="header-text">
+      <h1>
+        <span class="brand">Florio Produtos Alimentícios Ltda</span>
+        Canal de Escuta e Ética
+      </h1>
+      <p>
+        Espaço <strong>confidencial</strong> para relatar situações que ferem o Manual de Conduta ou representam risco à saúde física e mental. O sigilo é garantido.
+      </p>
+    </div>
   </div>
 </header>
 
@@ -292,7 +533,7 @@
 
     <div id="formStep">
       <div class="notice">
-        Este canal é exclusivo para relatos de situações que ferem o nosso Manual de Conduta ou que representam riscos à saúde física e mental (assédio, insegurança no trabalho, conflitos). O sigilo é garantido. Se optar por não se identificar, guarde o número de protocolo gerado ao final — é a única forma de acompanhar o andamento do seu relato.
+        <strong>Importante:</strong> Este canal é exclusivo para relatos de situações que ferem o nosso Manual de Conduta ou que representam riscos à saúde física e mental (assédio, insegurança no trabalho, conflitos). O sigilo é garantido. Se optar por não se identificar, guarde o número de protocolo gerado ao final — é a única forma de acompanhar o andamento do seu relato.
       </div>
 
       <form id="relatoForm">
@@ -345,7 +586,7 @@
           <textarea id="descricao" required placeholder="Descreva de forma clara o que aconteceu. Se houver testemunhas ou evidências, mencione aqui."></textarea>
 
           <label>Upload de imagens <span class="hint">(opcional, até 3 arquivos, 3 MB cada)</span></label>
-          <div class="file-drop" id="fileDrop">Toque para selecionar imagens</div>
+          <div class="file-drop" id="fileDrop">📷 Toque para selecionar imagens</div>
           <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
           <div class="file-list" id="fileList"></div>
         </div>
@@ -363,10 +604,25 @@
 
     <div id="confirmStep" style="display:none;">
       <div class="card confirm-box">
-        <h2 class="section-title" style="border:none; text-align:center;">Relato recebido com sucesso</h2>
+        <h2 class="section-title" style="border:none; text-align:center; justify-content:center;">Relato recebido com sucesso</h2>
         <p style="color:var(--ink-soft); font-size:.92rem;">Ele será analisado pelo Comitê de Ética em até 5 dias úteis.</p>
-        <div class="proto" id="protoDisplay"></div>
-        <p style="color:var(--ink-soft); font-size:.85rem;">Guarde este número — é a única forma de acompanhar o andamento, especialmente se você optou pelo anonimato.</p>
+        
+        <div class="alert-protocol">
+          ⚠️ ATENÇÃO: A ÚNICA forma de acompanhar o andamento do seu relato é salvando o número de protocolo abaixo! Sem ele, não será possível consultar a resposta do Comitê.
+        </div>
+
+        <div class="proto-box" id="protocoloCard">
+          <div style="font-size:0.85rem; color:var(--ink-soft); text-transform:uppercase; font-weight:600; margin-bottom:6px;">Seu Protocolo</div>
+          <div class="proto" id="protoDisplay"></div>
+          
+          <div class="proto-actions">
+            <button type="button" onclick="copiarProtocolo()"><i class="fas fa-copy"></i> Copiar Número</button>
+            <button type="button" onclick="baixarProtocoloImagem()"><i class="fas fa-download"></i> Baixar Imagem</button>
+          </div>
+        </div>
+
+        <p style="color:var(--ink-soft); font-size:.85rem; margin-bottom:20px;">Anote, tire um print ou baixe a imagem para não perder.</p>
+        
         <button class="ghost" onclick="resetForm()">Fazer novo relato</button>
       </div>
     </div>
@@ -397,10 +653,32 @@
 
     <div id="painelBox" style="display:none;">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2 class="section-title" style="border:none; margin:0;">Painel do Comitê</h2>
           <button class="ghost" onclick="fazerLogout()">Sair</button>
         </div>
+      </div>
+
+      <!-- Logo da empresa (somente admin) -->
+      <div class="card">
+        <h2 class="section-title">Logo da empresa</h2>
+        <p style="font-size:.85rem; color:var(--ink-soft); margin-bottom:14px;">
+          Envie a logo da Florio Produtos Alimentícios Ltda. Ela será exibida no cabeçalho.
+        </p>
+        <div class="logo-admin-box">
+          <div class="logo-preview" id="logoPreview">
+            <span>Aguardando logo</span>
+          </div>
+          <div class="logo-admin-actions">
+            <div class="row">
+              <input type="file" id="logoInput" accept="image/*" style="display:none">
+              <button class="ghost" onclick="document.getElementById('logoInput').click()">Selecionar imagem</button>
+              <button class="small-danger" onclick="removerLogo()">Remover logo</button>
+            </div>
+            <small style="color:var(--ink-soft); font-size:.78rem;">Formatos: PNG, JPG, SVG · Tamanho máx. 500 KB</small>
+          </div>
+        </div>
+        <div id="logoMsg"></div>
       </div>
 
       <div class="stats-row" id="statsRow"></div>
@@ -438,7 +716,10 @@
     </div>
   </section>
 
-  <p class="footer-note">Canal de Escuta e Ética — Florio Alimentos</p>
+  <p class="footer-note">
+    <span class="brand-foot">FLORIO ALIMENTOS</span> · Canal de Escuta e Ética<br>
+    <span class="credits">Desenvolvido por <strong>Florio Alimentos</strong></span>
+  </p>
 </div>
 
 <!-- ====================================================
@@ -447,7 +728,7 @@
 <div id="print-section">
   <div class="print-header">
     <div>
-      <h1>Canal de Escuta e Ética</h1>
+      <h1>Florio Produtos Alimentícios Ltda — Canal de Escuta e Ética</h1>
       <p style="margin:4px 0 0 0; font-size:10pt;">Relatório Confidencial de Ocorrência</p>
     </div>
     <div class="proto" id="print-protocolo">ETH-XXXX</div>
@@ -478,9 +759,11 @@
   </div>
 
   <div class="print-footer">
-    Documento gerado automaticamente pelo Canal de Escuta e Ética. Uso restrito ao Comitê.
+    Documento gerado automaticamente pelo Canal de Escuta e Ética — Florio Produtos Alimentícios Ltda. Uso restrito ao Comitê.
   </div>
 </div>
+
+<div id="toast-container"></div>
 
 <script>
 /* ======================================================================
@@ -500,10 +783,20 @@ const db = firebase.firestore();
 const COLLECTION = "relatos_etica";
 
 /* ---------------- Configuração de Acesso Admin ---------------- */
-const ADMIN_SENHA = "@Fl2026!"; 
+const ADMIN_SENHA = "@Fl2026!";
 
-function converterParaBase64(file) {
-  return new Promise((resolve, reject) => {
+/* ---------------- Utilidades ---------------- */
+function toast(msg, tipo='ok'){
+  const box = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipo;
+  el.innerHTML = (tipo==='err'?'⚠️ ':'✅ ') + msg;
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(100%)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); }, 3500);
+}
+
+function converterParaBase64(file){
+  return new Promise((resolve, reject)=>{
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => resolve({ nome: file.name, url: reader.result });
@@ -511,14 +804,74 @@ function converterParaBase64(file) {
   });
 }
 
-/* ---------------- Navegação ---------------- */
+/* ======================================================================
+   LOGO DA EMPRESA
+   ====================================================================== */
+async function carregarLogo(){
+  try{
+    const doc = await db.collection('config_global').doc('identidade').get();
+    if(doc.exists && doc.data().logoUrl){
+      aplicarLogo(doc.data().logoUrl);
+    }
+  }catch(e){ console.warn('Logo não carregada:', e); }
+}
+
+function aplicarLogo(url){
+  const slot = document.getElementById('headerLogoSlot');
+  slot.innerHTML = `<img src="${url}" alt="Logo Florio Alimentos">`;
+  const prev = document.getElementById('logoPreview');
+  if(prev){ prev.innerHTML = `<img src="${url}" alt="Logo">`; }
+}
+
+function removerLogoLocal(){
+  const slot = document.getElementById('headerLogoSlot');
+  slot.innerHTML = `<span>Logo<br>Florio</span>`;
+}
+
+async function removerLogo(){
+  if(!confirm('Remover a logo da empresa do cabeçalho?')) return;
+  try{
+    await db.collection('config_global').doc('identidade').set({ logoUrl: null }, { merge:true });
+    removerLogoLocal();
+    document.getElementById('logoPreview').innerHTML = '<span>Aguardando logo</span>';
+    document.getElementById('logoMsg').innerHTML = '<div class="msg ok">Logo removida.</div>';
+    toast('Logo removida.');
+  }catch(e){
+    document.getElementById('logoMsg').innerHTML = `<div class="msg err">Erro: ${e.message}</div>`;
+  }
+}
+
+document.getElementById('logoInput')?.addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 500*1024){
+    document.getElementById('logoMsg').innerHTML = '<div class="msg err">Arquivo muito grande (máx. 500 KB).</div>';
+    return;
+  }
+  const msg = document.getElementById('logoMsg');
+  msg.innerHTML = '<div class="msg ok">Enviando logo...</div>';
+  try{
+    const b64 = await converterParaBase64(file);
+    await db.collection('config_global').doc('identidade').set({ logoUrl: b64.url }, { merge:true });
+    aplicarLogo(b64.url);
+    msg.innerHTML = '<div class="msg ok">Logo salva com sucesso!</div>';
+    toast('Logo atualizada.');
+  }catch(err){
+    msg.innerHTML = `<div class="msg err">Erro ao salvar: ${err.message}</div>`;
+  }
+  e.target.value = '';
+});
+
+/* ======================================================================
+   NAVEGAÇÃO
+   ====================================================================== */
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('view-'+btn.dataset.view).classList.add('active');
-    
+
     if(btn.dataset.view === 'painel'){
       if(sessionStorage.getItem('adminLogado') === 'true'){
         mostrarPainel();
@@ -527,10 +880,13 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
         document.getElementById('painelBox').style.display = 'none';
       }
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
 
-/* ---------------- Formulário ---------------- */
+/* ======================================================================
+   FORMULÁRIO DE RELATO
+   ====================================================================== */
 document.querySelectorAll('#identGroup input').forEach(inp=>{
   inp.addEventListener('change', ()=>{
     document.querySelectorAll('#identGroup .radio-opt').forEach(o=>o.classList.remove('checked'));
@@ -545,18 +901,17 @@ document.querySelectorAll('#temaGroup input').forEach(inp=>{
   });
 });
 
-/* ---------------- Upload de arquivos ---------------- */
 let arquivosSelecionados = [];
 document.getElementById('fileDrop').addEventListener('click', ()=>document.getElementById('fileInput').click());
 document.getElementById('fileInput').addEventListener('change', (e)=>{
   const novos = Array.from(e.target.files);
   for(const f of novos){
-    if(arquivosSelecionados.length >= 3){ alert('Máximo de 3 arquivos.'); break; }
-    if(f.size > 3*1024*1024){ alert(`"${f.name}" excede 3 MB e não foi adicionado.`); continue; }
+    if(arquivosSelecionados.length >= 3){ toast('Máximo de 3 arquivos.', 'err'); break; }
+    if(f.size > 3*1024*1024){ toast(`"${f.name}" excede 3 MB.`, 'err'); continue; }
     arquivosSelecionados.push(f);
   }
   renderFileList();
-  e.target.value = ''; 
+  e.target.value = '';
 });
 function renderFileList(){
   const box = document.getElementById('fileList');
@@ -566,7 +921,6 @@ function renderFileList(){
 }
 function removerArquivo(i){ arquivosSelecionados.splice(i,1); renderFileList(); }
 
-/* ---------------- Gerar protocolo ---------------- */
 function gerarProtocolo(){
   const d = new Date();
   const ymd = d.toISOString().slice(0,10).replace(/-/g,'');
@@ -574,19 +928,18 @@ function gerarProtocolo(){
   return `ETH-${ymd}-${rand}`;
 }
 
-/* ---------------- Envio do formulário ---------------- */
 document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const tema = document.querySelector('#temaGroup input:checked');
-  if(!tema){ alert('Selecione o tema do relato.'); return; }
+  if(!tema){ toast('Selecione o tema do relato.', 'err'); return; }
   const descricao = document.getElementById('descricao').value.trim();
-  if(!descricao){ alert('Descreva os fatos ocorridos.'); return; }
+  if(!descricao){ toast('Descreva os fatos ocorridos.', 'err'); return; }
 
   const identificado = document.querySelector('input[name=ident]:checked').value === 'id';
   const btn = document.getElementById('btnEnviar');
   const msgBox = document.getElementById('formMsg');
-  
-  btn.disabled = true; 
+
+  btn.disabled = true;
   btn.textContent = 'Enviando...';
   msgBox.innerHTML = '';
 
@@ -597,10 +950,10 @@ document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
     if(arquivosSelecionados.length){
       btn.textContent = 'Processando imagens...';
       for(const f of arquivosSelecionados){
-        try {
+        try{
           const resultado = await converterParaBase64(f);
           arquivosUrls.push(resultado);
-        } catch (uploadErr) {
+        }catch(uploadErr){
           console.warn("Falha ao converter imagem " + f.name, uploadErr);
         }
       }
@@ -621,17 +974,23 @@ document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
       arquivos: arquivosUrls,
       status: 'Novo',
       notaInterna: '',
+      retornoComite: '', // Novo campo
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
     });
 
     document.getElementById('formStep').style.display = 'none';
     document.getElementById('confirmStep').style.display = 'block';
     document.getElementById('protoDisplay').textContent = protocolo;
+    
+    // Guarda o protocolo na sessão temporariamente para a função de gerar imagem
+    sessionStorage.setItem('ultimoProtocoloGerado', protocolo);
+    
+    toast('Relato enviado com sucesso!');
   }catch(err){
     console.error(err);
-    msgBox.innerHTML = `<div class="msg err">Não foi possível enviar o relato. Detalhe do erro: ${err.message}</div>`;
+    msgBox.innerHTML = `<div class="msg err">Não foi possível enviar o relato. Detalhe: ${err.message}</div>`;
   }finally{
-    btn.disabled = false; 
+    btn.disabled = false;
     btn.textContent = 'Enviar relato';
   }
 });
@@ -648,7 +1007,64 @@ function resetForm(){
   document.getElementById('formStep').style.display = 'block';
 }
 
-/* ---------------- Consulta pública ---------------- */
+/* ======================================================================
+   COPIAR E BAIXAR PROTOCOLO
+   ====================================================================== */
+function copiarProtocolo() {
+  const proto = document.getElementById('protoDisplay').textContent;
+  navigator.clipboard.writeText(proto).then(() => {
+    toast('Protocolo copiado para a área de transferência!');
+  }).catch(err => {
+    toast('Erro ao copiar. Anote manualmente: ' + proto, 'err');
+  });
+}
+
+function baixarProtocoloImagem() {
+  const protocolo = document.getElementById('protoDisplay').textContent;
+  
+  // Cria um container temporário bonito para a imagem
+  const tempDiv = document.createElement('div');
+  tempDiv.style.position = 'absolute';
+  tempDiv.style.left = '-9999px';
+  tempDiv.style.width = '400px';
+  tempDiv.style.padding = '30px';
+  tempDiv.style.background = '#043e2f';
+  tempDiv.style.color = '#fff';
+  tempDiv.style.fontFamily = 'Inter, sans-serif';
+  tempDiv.style.borderRadius = '16px';
+  tempDiv.style.textAlign = 'center';
+  tempDiv.style.border = '4px solid #fdf592';
+  
+  tempDiv.innerHTML = `
+    <h2 style="margin:0 0 8px 0; font-size:1.2rem; color:#fdf592;">Florio Produtos Alimentícios Ltda</h2>
+    <p style="margin:0 0 20px 0; font-size:.9rem; color:#d4e3dd;">Canal de Escuta e Ética</p>
+    <p style="margin:0 0 10px 0; font-size:.85rem; text-transform:uppercase; letter-spacing:1px;">Seu Protocolo</p>
+    <div style="background:#fff; color:#043e2f; font-size:1.8rem; font-weight:bold; padding:15px; border-radius:8px; margin-bottom:20px; font-family:monospace;">${protocolo}</div>
+    <p style="margin:0; font-size:.75rem; color:#d4e3dd; line-height:1.4;">Guarde esta imagem.<br>Acompanhe o andamento na aba "Consultar protocolo".</p>
+  `;
+  
+  document.body.appendChild(tempDiv);
+
+  // Usa html2canvas para renderizar e baixar
+  html2canvas(tempDiv, { scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `Protocolo_${protocolo}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    
+    // Limpa o container
+    document.body.removeChild(tempDiv);
+    toast('Imagem do protocolo baixada!');
+  }).catch(err => {
+    console.error('Erro ao gerar imagem:', err);
+    document.body.removeChild(tempDiv);
+    toast('Erro ao baixar imagem. Anote o número.', 'err');
+  });
+}
+
+/* ======================================================================
+   CONSULTA PÚBLICA
+   ====================================================================== */
 async function consultarProtocolo(){
   const val = document.getElementById('consultaInput').value.trim().toUpperCase();
   const box = document.getElementById('consultaResult');
@@ -661,18 +1077,40 @@ async function consultarProtocolo(){
       return;
     }
     const d = doc.data();
+    
+    let retornoHtml = '';
+    if (d.retornoComite && d.retornoComite.trim() !== '') {
+      retornoHtml = `
+        <div class="comite-resposta-box">
+          <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Resposta do Comitê</h4>
+          <p>${d.retornoComite}</p>
+        </div>
+      `;
+    } else if (d.status === 'Concluído') {
+      retornoHtml = `
+        <div class="comite-resposta-box" style="background:#f9f9f9; border-color:#ccc;">
+          <h4 style="color:#666;">Resposta do Comitê</h4>
+          <p style="color:#666; font-style:italic;">Nenhuma observação adicional foi registrada até o momento.</p>
+        </div>
+      `;
+    }
+
     box.innerHTML = `
-      <div class="notice" style="margin-top:16px;">
+      <div class="notice" style="margin-top:16px; border-left-color: var(--florio-red); background: #fbe3e4;">
         <strong>Protocolo:</strong> ${d.protocolo}<br>
         <strong>Tema:</strong> ${d.tema}<br>
         <strong>Status:</strong> <span class="status-pill status-${d.status.replace(' ','-')}">${d.status}</span>
-      </div>`;
+      </div>
+      ${retornoHtml}
+    `;
   }catch(err){
     box.innerHTML = `<div class="msg err">Erro ao consultar. (${err.message})</div>`;
   }
 }
 
-/* ---------------- Admin: login ---------------- */
+/* ======================================================================
+   ADMIN: LOGIN / LOGOUT / PAINEL
+   ====================================================================== */
 function fazerLogin(){
   const senha = document.getElementById('adminSenha').value;
   const msg = document.getElementById('loginMsg');
@@ -681,6 +1119,7 @@ function fazerLogin(){
   if(senha === ADMIN_SENHA){
     sessionStorage.setItem('adminLogado', 'true');
     mostrarPainel();
+    toast('Bem-vindo(a), Comitê.');
   } else {
     msg.innerHTML = `<div class="msg err">Senha incorreta. Tente novamente.</div>`;
     document.getElementById('adminSenha').value = '';
@@ -692,15 +1131,19 @@ function fazerLogout(){
   document.getElementById('painelBox').style.display = 'none';
   document.getElementById('loginBox').style.display = 'block';
   document.getElementById('adminSenha').value = '';
+  document.getElementById('detailCard').style.display = 'none';
 }
 
 function mostrarPainel(){
   document.getElementById('loginBox').style.display = 'none';
   document.getElementById('painelBox').style.display = 'block';
   carregarPainel();
+  carregarLogo();
 }
 
-/* ---------------- Admin: painel ---------------- */
+/* ======================================================================
+   ADMIN: PAINEL — RELATOS
+   ====================================================================== */
 let todosRelatos = [];
 async function carregarPainel(){
   const snap = await db.collection(COLLECTION).orderBy('criadoEm','desc').get();
@@ -741,10 +1184,10 @@ function verDetalhe(protocolo){
   if(!r) return;
   const card = document.getElementById('detailCard');
   card.style.display = 'block';
-  
+
   let anexosHtml = '';
-  if(r.arquivos && r.arquivos.length > 0) {
-    anexosHtml = `<label>Imagens anexadas</label>` + 
+  if(r.arquivos && r.arquivos.length > 0){
+    anexosHtml = `<label>Imagens anexadas</label>` +
       r.arquivos.map(a => `
         <div class="anexo-item">
           <a href="${a.url}" target="_blank" rel="noopener">Abrir em nova aba: ${a.nome}</a>
@@ -758,7 +1201,7 @@ function verDetalhe(protocolo){
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       Gerar PDF / Imprimir Relato
     </button>
-    
+
     <dl class="detail-grid">
       <div><dt>Protocolo</dt><dd>${r.protocolo}</dd></div>
       <div><dt>Identificação</dt><dd>${r.identificado ? (r.nome || 'Identificado') + (r.email ? ' — '+r.email : '') : 'Anônimo'}</dd></div>
@@ -778,23 +1221,29 @@ function verDetalhe(protocolo){
       <option value="Em análise" ${r.status==='Em análise'?'selected':''}>Em análise</option>
       <option value="Concluído" ${r.status==='Concluído'?'selected':''}>Concluído</option>
     </select>
+    
     <label>Notas internas do Comitê <span class="hint">(não visível ao colaborador)</span></label>
     <textarea id="notaInterna">${r.notaInterna || ''}</textarea>
-    
-    <div style="display:flex; gap:10px; margin-top:16px;">
-      <button class="primary" onclick="salvarDetalhe('${r.protocolo}')" style="flex:1; margin-top:0;">Salvar alterações</button>
-      <button class="small-danger" onclick="excluirRelato('${r.protocolo}')" style="padding:0 20px; font-size:.9rem; border-radius:7px;">Excluir Relato</button>
+
+    <label>Retorno para o Funcionário <span class="hint">(Visível na consulta do protocolo)</span></label>
+    <textarea id="retornoComite" placeholder="Escreva aqui um parecer, retorno ou informação sobre o andamento deste relato. O funcionário verá este texto ao consultar o protocolo.">${r.retornoComite || ''}</textarea>
+
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+      <button class="primary" onclick="salvarDetalhe('${r.protocolo}')" style="flex:1; margin-top:0; min-width:180px;">Salvar alterações</button>
+      <button class="small-danger" onclick="excluirRelato('${r.protocolo}')" style="padding:12px 20px; font-size:.9rem; border-radius:8px;">Excluir Relato</button>
     </div>
     <div id="detailMsg"></div>
   `;
+  card.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-/* ---------------- Gerar PDF ---------------- */
-function gerarPDF(protocolo) {
+/* ======================================================================
+   ADMIN: GERAR PDF
+   ====================================================================== */
+function gerarPDF(protocolo){
   const r = todosRelatos.find(x=>x.protocolo===protocolo);
   if(!r) return;
 
-  // Preenche os dados na seção oculta
   document.getElementById('print-protocolo').textContent = r.protocolo;
   document.getElementById('print-identificacao').textContent = r.identificado ? (r.nome || 'Identificado') + (r.email ? '\n' + r.email : '') : 'Anônimo';
   document.getElementById('print-tema').textContent = r.tema;
@@ -804,40 +1253,44 @@ function gerarPDF(protocolo) {
   document.getElementById('print-descricao').textContent = r.descricao || '-';
   document.getElementById('print-impacto').textContent = r.impacto || '-';
 
-  // Data de emissão do PDF
   const agora = new Date().toLocaleString('pt-BR');
   document.getElementById('print-data-emissao').textContent = agora;
 
-  // Preenche imagens se houver
   const imgContainer = document.getElementById('print-images-container');
   const imgBlock = document.getElementById('print-images-block');
   imgContainer.innerHTML = '';
-  
-  if(r.arquivos && r.arquivos.length > 0) {
+
+  if(r.arquivos && r.arquivos.length > 0){
     imgBlock.style.display = 'block';
     r.arquivos.forEach(a => {
       const box = document.createElement('div');
       box.className = 'print-img-box';
-      box.innerHTML = `
-        <img src="${a.url}" alt="${a.nome}">
-        <p>${a.nome}</p>
-      `;
+      box.innerHTML = `<img src="${a.url}" alt="${a.nome}"><p>${a.nome}</p>`;
       imgContainer.appendChild(box);
     });
   } else {
     imgBlock.style.display = 'none';
   }
 
-  // Aciona a impressão do navegador (o CSS @media print entra em ação)
   window.print();
 }
 
+/* ======================================================================
+   ADMIN: SALVAR / EXCLUIR
+   ====================================================================== */
 async function salvarDetalhe(protocolo){
   const status = document.getElementById('statusSelect').value;
   const notaInterna = document.getElementById('notaInterna').value;
+  const retornoComite = document.getElementById('retornoComite').value;
+  
   try{
-    await db.collection(COLLECTION).doc(protocolo).update({ status, notaInterna });
+    await db.collection(COLLECTION).doc(protocolo).update({ 
+      status, 
+      notaInterna,
+      retornoComite 
+    });
     document.getElementById('detailMsg').innerHTML = '<div class="msg ok">Alterações salvas.</div>';
+    toast('Alterações salvas.');
     await carregarPainel();
   }catch(err){
     document.getElementById('detailMsg').innerHTML = `<div class="msg err">Erro ao salvar. (${err.message})</div>`;
@@ -845,26 +1298,35 @@ async function salvarDetalhe(protocolo){
 }
 
 async function excluirRelato(protocolo){
-  if(!confirm(`Tem certeza absoluta que deseja EXCLUIR permanentemente o relato ${protocolo}?`)) {
-    return;
-  }
-  try {
+  if(!confirm(`Tem certeza absoluta que deseja EXCLUIR permanentemente o relato ${protocolo}?`)) return;
+  try{
     await db.collection(COLLECTION).doc(protocolo).delete();
     document.getElementById('detailCard').style.display = 'none';
     await carregarPainel();
-    alert("Relato excluído com sucesso.");
-  } catch (err) {
-    alert("Erro ao excluir o relato: " + err.message);
+    toast('Relato excluído.');
+  }catch(err){
+    toast('Erro ao excluir: ' + err.message, 'err');
   }
 }
 
+/* ======================================================================
+   ADMIN: QR CODE
+   ====================================================================== */
 function renderQr(){
   const el = document.getElementById('qrcode');
   el.innerHTML = '';
   const link = window.location.href.split('#')[0];
-  new QRCode(el, { text: link, width: 160, height: 160, colorDark: "#153f3c", colorLight: "#ffffff" });
+  new QRCode(el, {
+    text: link, width: 170, height: 170,
+    colorDark: "#043e2f", colorLight: "#ffffff"
+  });
   document.getElementById('qrLinkText').textContent = link;
 }
+
+/* ======================================================================
+   INICIALIZAÇÃO
+   ====================================================================== */
+carregarLogo();
 
 // Verifica login ao carregar a página
 if(sessionStorage.getItem('adminLogado') === 'true'){
