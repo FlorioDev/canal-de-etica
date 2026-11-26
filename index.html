@@ -10,6 +10,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- SCRIPT DO EMAILJS ADICIONADO AQUI -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root{
     /* Cores Florio Alimentos */
@@ -65,7 +67,6 @@
     flex:0 0 auto;
     width:72px; height:72px; border-radius:14px;
     background:rgba(255,255,255,.10);
-    /* Removido o pontilhado */
     display:flex; align-items:center; justify-content:center;
     overflow:hidden;
     padding:4px;
@@ -782,6 +783,12 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const COLLECTION = "relatos_etica";
 
+/* ======================================================================
+   CONFIGURAÇÃO DO EMAILJS
+   ====================================================================== */
+// Inicializa o EmailJS com a sua chave pública
+emailjs.init("hgFvbNY2LpH-XGpte");
+
 /* ---------------- Configuração de Acesso Admin ---------------- */
 const ADMIN_SENHA = "@Fl2026!";
 
@@ -961,6 +968,7 @@ document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
 
     btn.textContent = 'Salvando relato...';
 
+    // Salva no Firebase
     await db.collection(COLLECTION).doc(protocolo).set({
       protocolo,
       identificado,
@@ -974,9 +982,31 @@ document.getElementById('relatoForm').addEventListener('submit', async (e)=>{
       arquivos: arquivosUrls,
       status: 'Novo',
       notaInterna: '',
-      retornoComite: '', // Novo campo
+      retornoComite: '',
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
     });
+
+    // ==========================================
+    // DISPARO DO E-MAIL VIA EMAILJS
+    // ==========================================
+    btn.textContent = 'Notificando Comitê...';
+    
+    const templateParams = {
+        protocolo: protocolo,
+        tema: tema.value,
+        descricao: descricao,
+        setor: document.getElementById('setor').value.trim() || 'Não informado',
+        impacto: document.getElementById('impacto').value.trim() || 'Não informado'
+    };
+
+    // Substitui os IDs gerados no EmailJS
+    emailjs.send("service_drq3zpi", "template_8rvarh5", templateParams)
+        .then(function(response) {
+            console.log('E-mail enviado com sucesso!', response.status, response.text);
+        }, function(error) {
+            console.error('Falha ao enviar e-mail:', error);
+        });
+    // ==========================================
 
     document.getElementById('formStep').style.display = 'none';
     document.getElementById('confirmStep').style.display = 'block';
@@ -1022,7 +1052,6 @@ function copiarProtocolo() {
 function baixarProtocoloImagem() {
   const protocolo = document.getElementById('protoDisplay').textContent;
   
-  // Cria um container temporário bonito para a imagem
   const tempDiv = document.createElement('div');
   tempDiv.style.position = 'absolute';
   tempDiv.style.left = '-9999px';
@@ -1045,14 +1074,12 @@ function baixarProtocoloImagem() {
   
   document.body.appendChild(tempDiv);
 
-  // Usa html2canvas para renderizar e baixar
   html2canvas(tempDiv, { scale: 2 }).then(canvas => {
     const link = document.createElement('a');
     link.download = `Protocolo_${protocolo}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
     
-    // Limpa o container
     document.body.removeChild(tempDiv);
     toast('Imagem do protocolo baixada!');
   }).catch(err => {
